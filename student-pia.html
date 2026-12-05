@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>학생PIA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;600&family=Nanum+Myeongjo:wght@400;700;800&display=swap">
+<style>
+/* layout: 상단 헤더, 가운데 제목+알약형 검색창+소원 칩, 뒤에서 쪽지가 떠다님, 하단 조작줄. 베이지 단일 테마 */
+:root{--bg:#f3ebdd;--sheet:#fbf7ee;--ink:#3b2f23;--soft:#75634e;--line:#d6c4a8;--tan:#a9825a;--seal:#9c4a2f;
+--serif:"EB Garamond","Nanum Myeongjo",AppleMyungjo,Batang,serif;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--serif);word-break:keep-all}
+.app{height:100%;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+header,#bar{position:relative;z-index:3;background:var(--sheet);padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:20px;color:var(--seal)}
+.brand small{font-size:14px;color:var(--soft);font-weight:400;margin-left:10px}
+.seg{display:flex;flex:none;background:var(--bg);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:5px 13px;white-space:nowrap;font-size:14px;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--seal);color:var(--sheet)}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden;cursor:pointer}
+.center{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;overflow:auto;pointer-events:none;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));text-align:center}
+.center>*{pointer-events:auto;flex:none}
+h1{margin:0;font-size:clamp(25px,5.5vw,38px);font-weight:800;text-wrap:balance;background:var(--bg);padding:4px 14px;border-radius:8px}
+form{width:min(680px,100%);display:flex;align-items:center;gap:6px;background:var(--sheet);border:2px solid var(--seal);border-radius:999px;padding:6px;box-shadow:0 14px 36px -20px var(--seal)}
+form input{flex:1;min-width:0;border:0;background:transparent;font-size:16px;padding:8px 6px}
+.go{flex:none;border:0;border-radius:999px;background:var(--seal);color:var(--sheet);font-weight:700;padding:9px 18px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:680px}
+.chips button{background:var(--sheet);border:1px solid var(--line);border-radius:999px;padding:6px 15px;font-size:15px}
+.chips button[aria-pressed="true"]{border-color:var(--seal);color:var(--seal);font-weight:700}
+.it{position:absolute;left:0;top:0;width:max-content;max-width:min(330px,82%);pointer-events:none;background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:4px 12px;box-shadow:0 6px 14px -10px var(--ink);will-change:transform}
+.it.big{color:var(--seal);border-color:var(--seal);font-weight:800}
+#bar{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 16px;font-size:14px;color:var(--soft)}
+#bar button{background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 13px}
+#bar label{display:flex;align-items:center;gap:6px}
+#speed,#size{width:90px;accent-color:var(--seal)}
+#count{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+#egg{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:rgba(59,47,35,.45)}
+.box{width:min(420px,100%);background:var(--sheet);border:4px double var(--seal);padding:22px 20px;text-align:center;box-shadow:0 20px 50px -20px var(--ink)}
+.box h2{margin:0 0 10px;color:var(--seal);font-size:24px}
+.box p{margin:0 0 18px;white-space:pre-line;font-size:18px;font-weight:700;line-height:1.7}
+.box button{border:0;border-radius:999px;background:var(--seal);color:var(--sheet);padding:8px 22px;font-weight:700}
+.fx{position:fixed;left:0;top:0;pointer-events:none;color:var(--seal);font-weight:800;z-index:5;white-space:nowrap}
+@media(max-width:520px){.brand small,.long{display:none}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div class="brand">학생PIA<small data-t="sub"></small></div>
+    <div class="seg" role="group" aria-label="Language"><button type="button" data-lang="ko">한</button><button type="button" data-lang="en">EN</button></div>
+  </header>
+  <div id="stage">
+    <div id="items"></div>
+    <main class="center">
+      <h1 data-t="title"></h1>
+      <form id="f">
+        <div class="seg" role="group" aria-label="Mode"><button type="button" data-mode="grade" data-t="grade"></button><button type="button" data-mode="paper" data-t="paper"></button></div>
+        <input id="n" maxlength="16" autocomplete="off">
+        <button class="go" data-t="go"></button>
+      </form>
+      <div class="chips" id="chips"></div>
+    </main>
+    <div id="egg" hidden><div class="box" role="alertdialog" aria-modal="true" aria-labelledby="wt" aria-describedby="wm"><h2 id="wt" data-t="warnTitle"></h2><p id="wm"></p><button type="button" id="ok" data-t="ok"></button></div></div>
+  </div>
+  <div id="bar">
+    <span id="count"></span>
+    <label><span data-t="speed"></span><input id="speed" type="range" min="0.2" max="4" step="0.1" value="1"></label>
+    <label><span data-t="size"></span><input id="size" type="range" min="0.7" max="2" step="0.1" value="1"></label>
+    <button type="button" id="pause"></button>
+    <button type="button" id="reset" data-t="reset"></button>
+  </div>
+</div>
+
+<script>
+const T={
+ ko:{sub:"학점·논문 간절 청원소",title:"[WEB발신] 교수님, 안녕하십니까...",grade:"학점",paper:"논문",go:"청원 발사",ph:"성함 (선택)",speed:"속도",size:"글자 크기",pause:"잠깐 멈춤",play:"다시 움직이기",reset:"초기화",
+  count:n=>`청원 ${n}건 접수`,tags:["[KCI등재]","[IEEE등재]"],who:n=>!n?"교수님":/교수님$/.test(n)?n:n+" 교수님",
+  wishes:{grade:["A+ 부여의 당위성에 관한 연구","중간고사 만점 가능성 탐색","기말고사 만점 실현 방안 연구"],paper:["논문 리젝 방지를 위한 간절함의 효과","게재 승인(Accept) 촉구에 관한 연구"]},
+  lines:{grade:["{n}!!!!!!!!! 외침의 학점 상승 효과","{n}, 저 진짜 열심히 했는데요: 질적 연구","A+이 대학생 수면에 미치는 영향","족보에 없는 문제가 멘탈에 미치는 충격","내 학점 소중해 ㅠㅠ: 사례 연구","출석 개근의 가산점 인정에 관한 소고","재수강만은 제발: 간절함의 구조 분석","{n}의 자비와 성적 분포의 상관관계","이게 되네? 되게 해주세요: 실증 분석"],
+         paper:["{n}!!!!!!!!! 외침의 심사 단축 효과","{n}, 초고 보냈습니다…: 읽음 여부를 중심으로","리뷰어 2번의 선처 가능성에 관한 고찰","Major Revision 멈춰!: 방어 전략 연구","Accept 가보자고: 긍정 회로의 효과","{n}, 졸업시켜 주세요: 종단 연구","추가 실험 요청과 눈물량의 상관관계","이번 학기 졸업의 실현 가능성 검토","메일함 새로고침 빈도와 불안의 관계"]},
+  warnTitle:"⚠ 경고",ok:"네, 자중하겠습니다",
+  warn:n=>n===500?"청원 500건\n이 정성이면 이미 석사급":n===1000?"청원 1000건\n명예 박사 수여\n이제 공부하러 가요":`청원 ${n}건 돌파\n교수님 메일함이 터지기 직전입니다\n조르기 전에 공부는 하셨나요?`},
+ en:{sub:"Petitions for grades and papers",title:"[Web Message] Dear Professor, I hope this finds you well...",grade:"Grades",paper:"Papers",go:"Send",ph:"Name (optional)",speed:"Speed",size:"Text size",pause:"Pause",play:"Resume",reset:"Reset",
+  count:n=>`Petitions filed: ${n}`,tags:["[KCI Indexed]","[IEEE Published]"],who:n=>!n?"Professor":/^prof/i.test(n)?n:"Professor "+n,
+  wishes:{grade:["On the Necessity of Giving Me an A+","Toward Full Marks on the Midterm","A Framework for Acing the Final"],paper:["Begging as a Defense Against Rejection","Please Accept My Paper: An Urgent Study"]},
+  lines:{grade:["{n}!!!!!!!!! Effects of Yelling on GPA","{n}, I Really Tried: A Qualitative Study","The Impact of an A+ on Student Sleep","Not on the Past Exams: A Trauma Analysis","My GPA Is Fragile: A Case Study","Perfect Attendance as Extra Credit","Anything but a Retake: A Review","{n}'s Mercy and the Grade Curve","Manifesting Full Marks: Does It Work?"],
+         paper:["{n}!!!!!!!!! Yelling and Review Speed","I Sent the Draft: Was It Even Opened?","Is Reviewer 2 Capable of Kindness?","Stop Major Revisions: A Defense Strategy","Entering My Accept Era: An Analysis","{n}, Let Me Graduate: A Longitudinal Study","More Experiments and Tears: A Correlation","Can I Graduate This Term? A Feasibility Study","Inbox Refreshing and Anxiety Levels"]},
+  warnTitle:"⚠ Warning",ok:"OK, I'll behave",
+  warn:n=>n===500?"500 petitions\nThat's master's level dedication":n===1000?"1000 petitions\nHonorary PhD awarded\nNow go study":`${n} petitions\nThe professor's inbox is about to burst\nDid you study before begging?`}
+};
+const $=id=>document.getElementById(id),stage=$("stage"),box=$("items"),egg=$("egg");
+const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let lang=(navigator.language||"ko").startsWith("ko")?"ko":"en",mode="grade",wish=0,items=[],total=0,paused=calm;
+const who=()=>T[lang].who($("n").value.trim());
+
+function add(big,x,y){
+  const L=T[lang],el=document.createElement("div");
+  el.className=big?"it big":"it";
+  el.textContent=pick(L.tags)+" "+(big?`${who()}!!! ${L.wishes[mode][wish]}`:pick(L.lines[mode]).replaceAll("{n}",who()));
+  el.style.fontSize=`calc(${big?rand(15,17):rand(12,14)}px * var(--k,1))`;
+  box.append(el);
+  const w=el.offsetWidth,h=el.offsetHeight,mx=Math.max(0,stage.clientWidth-w),my=Math.max(0,stage.clientHeight-h);
+  const p={el,w,h,x:Math.max(0,Math.min(mx,x==null?rand(0,mx):x-w/2)),y:Math.max(0,Math.min(my,y==null?rand(0,my):y-h/2)),vx:rand(30,100)*pick([-1,1]),vy:rand(30,100)*pick([-1,1])};
+  el.style.transform=`translate(${p.x}px,${p.y}px)`;
+  items.push(p);
+  if(items.length>90)items.shift().el.remove();
+  total++;
+  $("count").textContent=L.count(total);
+  if(total%100===0){$("wm").textContent=pick(L.tags)+"\n"+L.warn(total);egg.hidden=false;$("ok").focus();rain()}
+}
+function fx(text,from,to,opt){
+  const s=document.createElement("span");s.className="fx";s.textContent=text;s.setAttribute("aria-hidden","true");
+  document.body.append(s);
+  s.animate([{transform:from,opacity:1},{transform:to,opacity:0}],opt).onfinish=()=>s.remove();
+}
+function burst(x,y){
+  if(calm)return;
+  for(let i=0;i<8;i++){const a=i/8*6.283;fx(i%2?"!":"✦",`translate(${x}px,${y}px)`,`translate(${x+Math.cos(a)*70}px,${y+Math.sin(a)*70}px) rotate(${rand(-90,90)}deg)`,{duration:650,easing:"ease-out"})}
+}
+function rain(){
+  if(calm)return;
+  for(let i=0;i<36;i++){const x=rand(0,innerWidth-30);fx(pick(["A+","!","✦","❦"]),`translate(${x}px,-40px)`,`translate(${x}px,${innerHeight}px) rotate(${rand(-180,180)}deg)`,{duration:rand(1600,2800),delay:rand(0,900),fill:"both"})}
+}
+function volley(x,y){
+  add(true);for(let i=0;i<7;i++)add(i===3);
+  burst(x,y);
+}
+function render(){
+  const L=T[lang];
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=L[e.dataset.t]);
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
+  $("n").placeholder=L.ph;$("n").setAttribute("aria-label",L.ph);$("speed").setAttribute("aria-label",L.speed);$("size").setAttribute("aria-label",L.size);
+  $("count").textContent=L.count(total);
+  $("pause").textContent=paused?L.play:L.pause;
+  $("chips").replaceChildren(...L.wishes[mode].map((t,i)=>{
+    const b=document.createElement("button");b.type="button";b.textContent=L.tags[i%2]+" "+t;b.setAttribute("aria-pressed",i===wish);
+    b.onclick=e=>{wish=i;render();const r=$("f").getBoundingClientRect();volley(e.clientX||r.x+r.width/2,e.clientY||r.y)};
+    return b;
+  }));
+}
+function clear(){items.forEach(p=>p.el.remove());items=[];total=0;egg.hidden=true}
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{if(lang!==b.dataset.lang){lang=b.dataset.lang;clear();render()}});
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;wish=0;render()});
+$("f").onsubmit=e=>{e.preventDefault();$("n").blur();const r=$("f").getBoundingClientRect();volley(r.right-50,r.y+r.height/2)};
+stage.addEventListener("click",e=>{
+  if(e.target.closest("button,input,form,#egg"))return;
+  add(Math.random()<.35,e.clientX-stage.getBoundingClientRect().x,e.clientY-stage.getBoundingClientRect().y);burst(e.clientX,e.clientY);
+});
+$("size").oninput=()=>{box.style.setProperty("--k",$("size").value);for(const p of items){p.w=p.el.offsetWidth;p.h=p.el.offsetHeight;p.x=Math.max(0,Math.min(p.x,stage.clientWidth-p.w));p.y=Math.max(0,Math.min(p.y,stage.clientHeight-p.h));p.el.style.transform=`translate(${p.x}px,${p.y}px)`}};
+$("ok").onclick=()=>egg.hidden=true;
+$("pause").onclick=()=>{paused=!paused;render()};
+$("reset").onclick=()=>{$("n").value="";clear();render()};
+let last=0;
+requestAnimationFrame(function loop(now){
+  const dt=last?Math.min(.05,(now-last)/1000):0;last=now;
+  if(!paused)for(const p of items){
+    const k=dt*$("speed").value,mx=Math.max(0,stage.clientWidth-p.w),my=Math.max(0,stage.clientHeight-p.h);
+    p.x+=p.vx*k;p.y+=p.vy*k;
+    if(p.x<0||p.x>mx){p.vx=(p.x<0?1:-1)*Math.abs(p.vx);p.x=Math.max(0,Math.min(mx,p.x))}
+    if(p.y<0||p.y>my){p.vy=(p.y<0?1:-1)*Math.abs(p.vy);p.y=Math.max(0,Math.min(my,p.y))}
+    p.el.style.transform=`translate(${p.x}px,${p.y}px)`;
+  }
+  requestAnimationFrame(loop);
+});
+render();
+</script>
+</body>
+</html>
